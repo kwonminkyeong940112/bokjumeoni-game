@@ -67,6 +67,10 @@ button.secondary{background:#eadcc9;color:#573c35}button.danger{background:#a62f
 <section class="panel hidden" id="adminPanel">
  <div class="row" style="justify-content:space-between"><h2>🛠 관리자 페이지</h2><span class="pill">관리자 전용</span></div>
  <p class="hint">회원별로 뽑기 가능 횟수를 지급하거나 조정할 수 있어요. 지급 횟수는 누적 사용 횟수보다 작게 설정할 수 없습니다.</p>
+ <div class="row" style="margin:14px 0">
+  <button class="danger" id="resetAllBtn">전체 뽑기판 초기화</button>
+ </div>
+ <div class="hint">초기화하면 복주머니 100개와 전체 뽑기 기록이 초기 상태로 돌아갑니다. 회원별 지급 횟수는 유지됩니다.</div>
  <div id="adminUsers"></div>
  <div class="status" id="adminStatus"></div>
 </section>
@@ -177,6 +181,26 @@ async function loadAdminUsers(){
   setStatus("adminStatus","뽑기 횟수를 저장했어요.");await loadAdminUsers();
  });
 }
+$("resetAllBtn").onclick=async()=>{
+ if(!isAdmin){setStatus("adminStatus","관리자만 초기화할 수 있어요.");return;}
+ const first=confirm("정말 복주머니 100개와 전체 뽑기 기록을 초기화할까요? 회원별 지급 횟수는 유지됩니다.");
+ if(!first)return;
+ const second=confirm("마지막 확인이에요. 초기화하면 기존 뽑기 결과를 되돌릴 수 없어요. 계속할까요?");
+ if(!second)return;
+ $("resetAllBtn").disabled=true;
+ setStatus("adminStatus","전체 복주머니를 초기화하고 있어요...");
+ try{
+  const {error}=await supabase.rpc("admin_reset_pouches");
+  if(error)throw error;
+  $("result").classList.remove("show");
+  await Promise.all([loadQuota(),loadBoard(),loadAdminUsers()]);
+  setStatus("adminStatus","초기화가 완료됐어요. 복주머니와 뽑기 기록은 초기 상태이며, 회원별 지급 횟수는 유지됐어요.");
+ }catch(e){
+  setStatus("adminStatus","초기화 실패: "+(e.message||"오류가 발생했어요."));
+ }finally{
+  $("resetAllBtn").disabled=false;
+ }
+};
 supabase.auth.onAuthStateChange(async(event)=>{if(event==="SIGNED_IN"){}});
 try{await refreshSession();}catch(e){showLoggedOut();setStatus("authStatus","초기화 오류: "+e.message);}
 supabase.channel("shared-pouch-board").on("postgres_changes",{event:"*",schema:"public",table:"pouches"},()=>loadBoard()).subscribe();
