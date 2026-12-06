@@ -129,7 +129,8 @@ async function refreshSession(){
  const {data:adminFlag,error:adminError}=await supabase.rpc("is_admin");
  isAdmin=!adminError && adminFlag===true;
  $("adminPanel").classList.toggle("hidden",!isAdmin);
- await Promise.all([loadQuota(),loadBoard()]);
+ await loadQuota();
+ await loadBoard();
  if(isAdmin)await loadAdminUsers();
 }
 function showLoggedOut(){["memberPanel","boardPanel","historyPanel","adminPanel"].forEach(id=>$(id).classList.add("hidden"));$("authPanel").classList.remove("hidden");}
@@ -164,7 +165,8 @@ async function pick(id){
  const {data,error}=await supabase.rpc("claim_pouch",{p_pouch_id:id});
  if(error){alert(error.message.includes("QUOTA")?"뽑기 횟수를 모두 사용했어요.":error.message.includes("TAKEN")?"앗, 다른 친구가 먼저 뽑았어요.":"뽑기에 실패했어요: "+error.message);await loadQuota();await loadBoard();return;}
  if(data?.length){const p=data[0];$("resultEmoji").textContent=p.emoji;$("resultTitle").textContent="복주머니가 열렸어요!";$("resultText").textContent=`${p.item_index}번 복주머니에서 「${p.item_name}」 아이템이 나왔어요!`;$("result").classList.add("show");}
- await Promise.all([loadQuota(),loadBoard()]);
+ await loadQuota();
+ await loadBoard();
 }
 async function loadAdminUsers(){
  const {data,error}=await supabase.rpc("admin_list_members");
@@ -184,7 +186,9 @@ async function loadAdminUsers(){
   const {error}=await supabase.rpc("admin_add_allowance",{p_user_id:uid,p_additional:value});
   b.disabled=false;
   if(error){setStatus("adminStatus","추가 지급 실패: "+error.message);return;}
-  setStatus("adminStatus",`${value}회를 추가 지급했어요.`);await Promise.all([loadQuota(),loadBoard(),loadAdminUsers()]);
+  setStatus("adminStatus",`${value}회를 추가 지급했어요.`);await loadQuota();
+  await loadBoard();
+  await loadAdminUsers();
  });
 
  $("adminUsers").querySelectorAll("button[data-set]").forEach(b=>b.onclick=async()=>{
@@ -196,7 +200,9 @@ async function loadAdminUsers(){
   const {error}=await supabase.rpc("admin_set_allowance",{p_user_id:uid,p_allowance:value});
   b.disabled=false;
   if(error){setStatus("adminStatus","횟수 수정 실패: "+error.message);return;}
-  setStatus("adminStatus",`총 지급 횟수를 ${value}회로 수정했어요.`);await Promise.all([loadQuota(),loadBoard(),loadAdminUsers()]);
+  setStatus("adminStatus",`총 지급 횟수를 ${value}회로 수정했어요.`);await loadQuota();
+  await loadBoard();
+  await loadAdminUsers();
  });
 }
 $("resetAllBtn").onclick=async()=>{
@@ -211,7 +217,9 @@ $("resetAllBtn").onclick=async()=>{
   const {error}=await supabase.rpc("admin_reset_pouches");
   if(error)throw error;
   $("result").classList.remove("show");
-  await Promise.all([loadQuota(),loadBoard(),loadAdminUsers()]);
+  await loadQuota();
+  await loadBoard();
+  await loadAdminUsers();
   setStatus("adminStatus","초기화가 완료됐어요. 복주머니와 뽑기 기록은 초기 상태이며, 회원별 지급 횟수는 유지됐어요.");
  }catch(e){
   setStatus("adminStatus","초기화 실패: "+(e.message||"오류가 발생했어요."));
