@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>福 복주머니 뽑기</title>
+<title>2027년 10밭드의 모험두레 이벤트 | 내 복 보따리를 찾아라!</title>
 <style>
 :root{--wine:#84263a;--wine2:#ad3448;--gold:#f4d58e;--cream:#fff9ef;--ink:#432c2b;--muted:#866d61}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#fff0d2,#f7dfca 58%,#efd0bd);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
@@ -31,7 +31,7 @@ button.secondary{background:#eadcc9;color:#573c35}button.danger{background:#a62f
 @media(max-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.pouch{min-height:110px}.authgrid{grid-template-columns:1fr}.authgrid .wide{grid-column:auto}.adminrow{grid-template-columns:1fr 80px 78px}.wrap{padding:13px 10px 30px}.panel{padding:14px}}
 </style></head>
 <body><main class="wrap">
-<header><h1>福 복주머니 뽑기</h1><p class="sub">친구들과 함께 나누는 오늘의 행운</p></header>
+<header><h1>🎊 2027년 10밭드의 모험두레 이벤트!</h1><p class="sub">내 복 보따리를 찾아라!</p></header>
 
 <section class="panel" id="authPanel">
  <div class="tabs"><button id="loginTab" class="active">로그인</button><button id="signupTab" class="secondary">회원가입</button></div>
@@ -56,8 +56,9 @@ button.secondary{background:#eadcc9;color:#573c35}button.danger{background:#a62f
 </section>
 
 <section class="panel hidden" id="boardPanel">
- <div class="row" style="justify-content:space-between"><h2>🧧 행운의 복주머니</h2><span class="pill" id="openedCount">0 / 20 공개</span></div>
+ <div class="row" style="justify-content:space-between"><h2>🧧 내 복 보따리를 찾아라!</h2><span class="pill" id="openedCount">0 / 200 공개</span></div>
  <div class="hint">복주머니를 하나 선택해 보세요. 이미 공개된 주머니는 다시 선택할 수 없어요.</div>
+  <div class="hint">🎮 게임 아이템 · 💰 골드 · 🍀 꽝</div>
  <div class="grid" id="board"></div>
  <div class="result" id="result"><div class="big" id="resultEmoji">🎁</div><h2 id="resultTitle"></h2><p id="resultText"></p></div>
 </section>
@@ -70,11 +71,11 @@ button.secondary{background:#eadcc9;color:#573c35}button.danger{background:#a62f
  <div class="row" style="margin:14px 0">
   <button class="danger" id="resetAllBtn">전체 뽑기판 초기화</button>
  </div>
- <div class="hint">초기화하면 복주머니 100개와 전체 뽑기 기록이 초기 상태로 돌아갑니다. 회원별 지급 횟수는 유지됩니다.</div>
+ <div class="hint">초기화하면 복주머니 200개와 전체 뽑기 기록이 초기 상태로 돌아갑니다. 회원별 지급 횟수는 유지됩니다.</div>
  <div id="adminUsers"></div>
  <div class="status" id="adminStatus"></div>
 </section>
-<div class="footer">친구들과 함께하는 작은 행운의 시간 ✨</div>
+<div class="footer">2027년 10밭드의 모험두레 · 내 복 보따리를 찾아라! ✨</div>
 </main>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -141,7 +142,7 @@ async function loadQuota(){
  setStatus("memberStatus",myQuota-(count||0)>0?"복주머니를 선택해 행운을 확인해 보세요!":"아직 뽑기 횟수가 없거나 모두 사용했어요. 관리자에게 횟수를 요청해 주세요.");
 }
 async function loadBoard(){
- const {data,error}=await supabase.from("pouches").select("id,item_index,emoji,item_name,picked_by,picked_at,picker:profiles!pouches_picked_by_fkey(nickname)").order("item_index");
+ const {data,error}=await supabase.from("pouches").select("id,item_index,emoji,item_name,rarity,picked_by,picked_at,picker:profiles!pouches_picked_by_fkey(nickname)").order("item_index");
  if(error){setStatus("memberStatus","뽑기판을 불러오지 못했어요: "+error.message);return;}
  pouches=data||[];renderBoard();
 }
@@ -150,7 +151,7 @@ function renderBoard(){
   const picked=!!p.picked_by, owner=p.picker?.nickname||"친구";
   return `<button class="pouch ${picked?"picked":""}" data-id="${p.id}" ${picked||quotaLeft<=0?"disabled":""}>
    <span class="symbol">${picked?esc(p.emoji):"🧧"}</span>
-   ${picked?`<span class="prize">${esc(p.item_name)}</span><span class="num">${p.item_index}번 · ${esc(owner)}</span>`:`<span class="num">${p.item_index}번 복주머니</span>`}
+   ${picked?`<span class="prize">${esc(p.item_name)}</span><span class="num">${p.rarity==="gold"?"💰 골드":p.rarity==="item"?"🎮 게임 아이템":"🍀 꽝"} · ${p.item_index}번 · ${esc(owner)}</span>`:`<span class="num">${p.item_index}번 복주머니</span>`}
   </button>`;
  }).join("");
  $("board").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>pick(Number(b.dataset.id)));
@@ -183,7 +184,7 @@ async function loadAdminUsers(){
 }
 $("resetAllBtn").onclick=async()=>{
  if(!isAdmin){setStatus("adminStatus","관리자만 초기화할 수 있어요.");return;}
- const first=confirm("정말 복주머니 100개와 전체 뽑기 기록을 초기화할까요? 회원별 지급 횟수는 유지됩니다.");
+ const first=confirm("정말 복주머니 200개와 전체 뽑기 기록을 초기화할까요? 회원별 지급 횟수는 유지됩니다.");
  if(!first)return;
  const second=confirm("마지막 확인이에요. 초기화하면 기존 뽑기 결과를 되돌릴 수 없어요. 계속할까요?");
  if(!second)return;
