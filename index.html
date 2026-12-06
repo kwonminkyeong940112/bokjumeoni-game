@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>福 복주머니 뽑기</title>
+<style>
+:root{--wine:#84263a;--wine2:#ad3448;--gold:#f4d58e;--cream:#fff9ef;--ink:#432c2b;--muted:#866d61}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#fff0d2,#f7dfca 58%,#efd0bd);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+.wrap{max-width:980px;margin:auto;padding:22px 14px 48px}
+header{text-align:center;padding:28px 16px;color:#fff0ca;background:linear-gradient(145deg,#682033,#a52f44);border:4px solid #e8c77e;border-radius:28px;box-shadow:0 12px 30px #70233430}
+h1{font-size:clamp(32px,7vw,52px);margin:0;letter-spacing:2px}.sub{margin:8px 0 0;color:#ffe8b3}
+.panel{background:#fffaf2ed;border:1px solid #e8cda8;border-radius:20px;padding:18px;margin-top:16px;box-shadow:0 8px 24px #6b3c2510}
+h2{margin:0 0 12px;font-size:19px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input{width:100%;font:inherit;border:1px solid #d8bda2;border-radius:12px;padding:12px;background:white;color:var(--ink)}
+button{font:inherit;border:0;border-radius:12px;padding:11px 15px;background:var(--wine);color:white;font-weight:750;cursor:pointer}
+button.secondary{background:#eadcc9;color:#573c35}button.danger{background:#a62f42}button:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.tabs button.active{background:var(--wine2)}
+.authgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.authgrid .wide{grid-column:1/-1}
+.hidden{display:none!important}.muted,.hint{color:var(--muted);font-size:13px}.status{font-size:13px;margin-top:10px;color:#74584c;white-space:pre-wrap}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.stat{background:#f5ead8;border-radius:13px;padding:10px 13px;min-width:120px}.stat strong{display:block;font-size:23px;color:var(--wine)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+.pouch{min-height:126px;background:linear-gradient(160deg,#c94d58,#92283b);border:2px solid #f1ce81;border-radius:18px;color:#ffe7a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 5px 0 #762033,0 8px 14px #5b292322;transition:transform .2s;position:relative;overflow:hidden}
+.pouch:hover:not(:disabled){transform:translateY(-4px) rotate(-1deg)}.pouch .symbol{font-size:42px;line-height:1}.pouch .num{font-size:12px;color:#fff1d2}
+.pouch.picked{background:linear-gradient(160deg,#e8d9c2,#cbb99f);color:#6b5544;border-color:#b9a184;box-shadow:0 4px 0 #a38d74;cursor:not-allowed}
+.pouch.picked .symbol{font-size:34px}.pouch.picked .num{color:#6b5544}.pouch .prize{font-size:13px;font-weight:800;text-align:center;padding:0 4px}
+.history{display:grid;gap:8px;margin-top:12px}.entry{display:flex;justify-content:space-between;gap:10px;background:white;border-radius:12px;padding:10px 12px;font-size:14px}
+.adminrow{display:grid;grid-template-columns:1fr 110px 90px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #eadbc9}
+.adminrow:last-child{border:0}.pill{font-size:12px;border-radius:99px;background:#f1e2ca;padding:5px 9px;color:#694b3e}
+.result{display:none;text-align:center;background:#fff0c9;border:2px dashed #d4a94f;border-radius:18px;padding:18px;margin-top:14px}.result.show{display:block}.result .big{font-size:54px}
+.footer{text-align:center;font-size:12px;color:#8b6e5c;margin-top:22px}
+@media(max-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.pouch{min-height:110px}.authgrid{grid-template-columns:1fr}.authgrid .wide{grid-column:auto}.adminrow{grid-template-columns:1fr 80px 78px}.wrap{padding:13px 10px 30px}.panel{padding:14px}}
+</style></head>
+<body><main class="wrap">
+<header><h1>福 복주머니 뽑기</h1><p class="sub">친구들과 함께 나누는 오늘의 행운</p></header>
+
+<section class="panel" id="authPanel">
+ <div class="tabs"><button id="loginTab" class="active">로그인</button><button id="signupTab" class="secondary">회원가입</button></div>
+ <div class="authgrid">
+  <input id="nickname" class="wide" maxlength="20" placeholder="닉네임 (2~20자)">
+  <input id="password" class="wide" type="password" minlength="6" placeholder="비밀번호 (6자 이상)">
+  <input id="password2" class="wide hidden" type="password" minlength="6" placeholder="비밀번호 확인">
+  <button id="authSubmit" class="wide">로그인</button>
+ </div>
+ <div class="hint">이메일 없이 닉네임과 비밀번호만 사용해요. 비밀번호를 잊으면 관리자에게 재설정을 요청해야 해요.</div>
+ <div class="status" id="authStatus"></div>
+</section>
+
+<section class="panel hidden" id="memberPanel">
+ <div class="row" style="justify-content:space-between"><div><strong id="welcome">안녕하세요!</strong><div class="muted">모두가 같은 복주머니 판을 사용합니다.</div></div><button class="secondary" id="logoutBtn">로그아웃</button></div>
+ <div class="stats">
+  <div class="stat"><span class="muted">내게 지급된 횟수</span><strong id="quotaTotal">0</strong></div>
+  <div class="stat"><span class="muted">사용한 횟수</span><strong id="quotaUsed">0</strong></div>
+  <div class="stat"><span class="muted">남은 횟수</span><strong id="quotaLeft">0</strong></div>
+ </div>
+ <div class="status" id="memberStatus"></div>
+</section>
+
+<section class="panel hidden" id="boardPanel">
+ <div class="row" style="justify-content:space-between"><h2>🧧 행운의 복주머니</h2><span class="pill" id="openedCount">0 / 20 공개</span></div>
+ <div class="hint">복주머니를 하나 선택해 보세요. 이미 공개된 주머니는 다시 선택할 수 없어요.</div>
+ <div class="grid" id="board"></div>
+ <div class="result" id="result"><div class="big" id="resultEmoji">🎁</div><h2 id="resultTitle"></h2><p id="resultText"></p></div>
+</section>
+
+<section class="panel hidden" id="historyPanel"><h2>🎉 전체 뽑기 기록</h2><div class="history" id="history"></div></section>
+
+<section class="panel hidden" id="adminPanel">
+ <div class="row" style="justify-content:space-between"><h2>🛠 관리자 페이지</h2><span class="pill">관리자 전용</span></div>
+ <p class="hint">회원별로 뽑기 가능 횟수를 지급하거나 조정할 수 있어요. 지급 횟수는 누적 사용 횟수보다 작게 설정할 수 없습니다.</p>
+ <div id="adminUsers"></div>
+ <div class="status" id="adminStatus"></div>
+</section>
+<div class="footer">친구들과 함께하는 작은 행운의 시간 ✨</div>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+// Supabase 프로젝트의 Project URL과 anon/publishable 키를 입력하세요.
+// service_role 또는 secret 키는 절대 넣지 마세요.
+const SUPABASE_URL = "https://wyazpcofrkoomdykbxpc.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_G4EG9DB_Ik1mf-HI4ed3fQ_114UwUyw";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let mode="login", currentUser=null, isAdmin=false, pouches=[], myQuota=0, quotaLeft=0;
+const $=id=>document.getElementById(id);
+const setStatus=(id,msg)=>$(id).textContent=msg;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function aliasFor(nickname){
+ // Supabase Auth에는 내부용 가상 이메일을 전달합니다. 실제 이메일 주소가 필요하거나 발송되지 않습니다.
+ const encoded=btoa(unescape(encodeURIComponent(nickname))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ return `${encoded}@login.bokjumeoni-game.com`;
+}
+function setMode(next){mode=next;$("loginTab").classList.toggle("active",mode==="login");$("signupTab").classList.toggle("active",mode==="signup");$("loginTab").classList.toggle("secondary",mode!=="login");$("signupTab").classList.toggle("secondary",mode!=="signup");$("password2").classList.toggle("hidden",mode!=="signup");$("authSubmit").textContent=mode==="signup"?"회원가입":"로그인";setStatus("authStatus","");}
+$("loginTab").onclick=()=>setMode("login");$("signupTab").onclick=()=>setMode("signup");
+$("authSubmit").onclick=async()=>{
+ const nickname=$("nickname").value.trim(), password=$("password").value;
+ if(nickname.length<2||nickname.length>20){setStatus("authStatus","닉네임은 2~20자로 입력해 주세요.");return;}
+ if(password.length<6){setStatus("authStatus","비밀번호는 6자 이상 입력해 주세요.");return;}
+ const email=aliasFor(nickname);$("authSubmit").disabled=true;
+ try{
+  if(mode==="signup"){
+   if(password!==$("password2").value){setStatus("authStatus","비밀번호가 서로 달라요.");return;}
+   const {error}=await supabase.auth.signUp({email,password,options:{data:{nickname}}});
+   if(error)throw error;
+   setStatus("authStatus","가입 요청이 완료됐어요. 바로 로그인해 보세요. (Supabase에서 이메일 확인 기능을 꺼야 합니다.)");
+   setMode("login");
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   await refreshSession();
+  }
+ }catch(e){setStatus("authStatus",e.message||"요청을 처리하지 못했어요.");}
+ finally{$("authSubmit").disabled=false;}
+};
+$("logoutBtn").onclick=async()=>{await supabase.auth.signOut();location.reload();};
+
+async function refreshSession(){
+ const {data:{user}}=await supabase.auth.getUser();currentUser=user;
+ if(!user){showLoggedOut();return;}
+ const {data:profile,error}=await supabase.from("profiles").select("nickname").eq("id",user.id).single();
+ if(error)throw error;
+ $("authPanel").classList.add("hidden");$("memberPanel").classList.remove("hidden");$("boardPanel").classList.remove("hidden");$("historyPanel").classList.remove("hidden");
+ $("welcome").textContent=`${profile.nickname}님, 환영해요!`;
+ const {data:adminFlag,error:adminError}=await supabase.rpc("is_admin");
+ isAdmin=!adminError && adminFlag===true;
+ $("adminPanel").classList.toggle("hidden",!isAdmin);
+ await Promise.all([loadQuota(),loadBoard()]);
+ if(isAdmin)await loadAdminUsers();
+}
+function showLoggedOut(){["memberPanel","boardPanel","historyPanel","adminPanel"].forEach(id=>$(id).classList.add("hidden"));$("authPanel").classList.remove("hidden");}
+async function loadQuota(){
+ const {data,error}=await supabase.from("user_quotas").select("allowance").eq("user_id",currentUser.id).single();
+ if(error)throw error;myQuota=data.allowance;
+ const {count,error:countError}=await supabase.from("pouches").select("*",{count:"exact",head:true}).eq("picked_by",currentUser.id);
+ if(countError)throw countError;
+ quotaLeft=Math.max(0,myQuota-(count||0));$("quotaTotal").textContent=myQuota;$("quotaUsed").textContent=count||0;$("quotaLeft").textContent=quotaLeft;
+ setStatus("memberStatus",myQuota-(count||0)>0?"복주머니를 선택해 행운을 확인해 보세요!":"아직 뽑기 횟수가 없거나 모두 사용했어요. 관리자에게 횟수를 요청해 주세요.");
+}
+async function loadBoard(){
+ const {data,error}=await supabase.from("pouches").select("id,item_index,emoji,item_name,picked_by,picked_at,picker:profiles!pouches_picked_by_fkey(nickname)").order("item_index");
+ if(error){setStatus("memberStatus","뽑기판을 불러오지 못했어요: "+error.message);return;}
+ pouches=data||[];renderBoard();
+}
+function renderBoard(){
+ $("board").innerHTML=pouches.map(p=>{
+  const picked=!!p.picked_by, owner=p.picker?.nickname||"친구";
+  return `<button class="pouch ${picked?"picked":""}" data-id="${p.id}" ${picked||quotaLeft<=0?"disabled":""}>
+   <span class="symbol">${picked?esc(p.emoji):"🧧"}</span>
+   ${picked?`<span class="prize">${esc(p.item_name)}</span><span class="num">${p.item_index}번 · ${esc(owner)}</span>`:`<span class="num">${p.item_index}번 복주머니</span>`}
+  </button>`;
+ }).join("");
+ $("board").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>pick(Number(b.dataset.id)));
+ const opened=pouches.filter(p=>p.picked_by).length;$("openedCount").textContent=`${opened} / ${pouches.length} 공개`;
+ const done=pouches.filter(p=>p.picked_by).sort((a,b)=>new Date(a.picked_at)-new Date(b.picked_at));
+ $("history").innerHTML=done.length?done.map(p=>`<div class="entry"><span>${esc(p.picker?.nickname||"친구")} · ${p.item_index}번</span><strong>${esc(p.emoji)} ${esc(p.item_name)}</strong></div>`).join(""):'<div class="hint">아직 공개된 복주머니가 없어요.</div>';
+}
+async function pick(id){
+ const btn=$("board").querySelector(`[data-id="${id}"]`);if(btn)btn.disabled=true;
+ const {data,error}=await supabase.rpc("claim_pouch",{p_pouch_id:id});
+ if(error){alert(error.message.includes("QUOTA")?"뽑기 횟수를 모두 사용했어요.":error.message.includes("TAKEN")?"앗, 다른 친구가 먼저 뽑았어요.":"뽑기에 실패했어요: "+error.message);await loadQuota();await loadBoard();return;}
+ if(data?.length){const p=data[0];$("resultEmoji").textContent=p.emoji;$("resultTitle").textContent="복주머니가 열렸어요!";$("resultText").textContent=`${p.item_index}번 복주머니에서 「${p.item_name}」 아이템이 나왔어요!`;$("result").classList.add("show");}
+ await Promise.all([loadQuota(),loadBoard()]);
+}
+async function loadAdminUsers(){
+ const {data,error}=await supabase.rpc("admin_list_members");
+ if(error){setStatus("adminStatus","회원 목록 오류: "+error.message);return;}
+ $("adminUsers").innerHTML=(data||[]).map(u=>`<div class="adminrow">
+  <div><strong>${esc(u.nickname)}</strong><div class="hint">사용 ${u.used_count}회 · 남은 ${Math.max(0,u.allowance-u.used_count)}회</div></div>
+  <input type="number" min="${u.used_count}" max="999" value="${u.allowance}" id="quota-${u.user_id}" aria-label="${esc(u.nickname)} 지급 횟수">
+  <button data-user="${u.user_id}">저장</button>
+ </div>`).join("")||'<p class="hint">가입한 회원이 아직 없어요.</p>';
+ $("adminUsers").querySelectorAll("button[data-user]").forEach(b=>b.onclick=async()=>{
+  const uid=b.dataset.user, value=Number($("quota-"+uid).value);
+  if(!Number.isInteger(value)||value<0||value>999){setStatus("adminStatus","0~999 사이의 정수를 입력해 주세요.");return;}
+  const {error}=await supabase.rpc("admin_set_allowance",{p_user_id:uid,p_allowance:value});
+  if(error){setStatus("adminStatus","저장 실패: "+error.message);return;}
+  setStatus("adminStatus","뽑기 횟수를 저장했어요.");await loadAdminUsers();
+ });
+}
+supabase.auth.onAuthStateChange(async(event)=>{if(event==="SIGNED_IN"){}});
+try{await refreshSession();}catch(e){showLoggedOut();setStatus("authStatus","초기화 오류: "+e.message);}
+supabase.channel("shared-pouch-board").on("postgres_changes",{event:"*",schema:"public",table:"pouches"},()=>loadBoard()).subscribe();
+</script></body></html>
