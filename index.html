@@ -184,7 +184,7 @@ async function loadAdminUsers(){
   const {error}=await supabase.rpc("admin_add_allowance",{p_user_id:uid,p_additional:value});
   b.disabled=false;
   if(error){setStatus("adminStatus","추가 지급 실패: "+error.message);return;}
-  setStatus("adminStatus",`${value}회를 추가 지급했어요.`);await loadAdminUsers();
+  setStatus("adminStatus",`${value}회를 추가 지급했어요.`);await Promise.all([loadQuota(),loadBoard(),loadAdminUsers()]);
  });
 
  $("adminUsers").querySelectorAll("button[data-set]").forEach(b=>b.onclick=async()=>{
@@ -196,7 +196,7 @@ async function loadAdminUsers(){
   const {error}=await supabase.rpc("admin_set_allowance",{p_user_id:uid,p_allowance:value});
   b.disabled=false;
   if(error){setStatus("adminStatus","횟수 수정 실패: "+error.message);return;}
-  setStatus("adminStatus",`총 지급 횟수를 ${value}회로 수정했어요.`);await loadAdminUsers();
+  setStatus("adminStatus",`총 지급 횟수를 ${value}회로 수정했어요.`);await Promise.all([loadQuota(),loadBoard(),loadAdminUsers()]);
  });
 }
 $("resetAllBtn").onclick=async()=>{
